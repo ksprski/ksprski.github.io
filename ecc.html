@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Применение информационных технологий в криптографии на эллиптических кривых</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --text: #475569;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(15, 23, 42, 0.95);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease infinite;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(30deg); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 2rem;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            color: var(--light);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero .gradient-text {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            margin-bottom: 0.75rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        .author-info {
+            color: #60a5fa;
+            font-size: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .coordinates-section {
+            padding: 5rem 2rem;
+            background: var(--light);
+        }
+
+        .coord-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .coord-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coord-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient);
+        }
+
+        .coord-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .coord-badge {
+            display: inline-block;
+            background: var(--gradient);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .coord-card h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .coord-formula {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            color: var(--primary);
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        .coord-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .coord-stat {
+            text-align: center;
+        }
+
+        .coord-stat-value {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .coord-stat-label {
+            font-size: 0.75rem;
+            color: var(--text);
+            margin-top: 0.25rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--light);
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 3rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .results-section {
+            padding: 5rem 2rem;
+            background: linear-gradient(180deg, #1e293b 0%, var(--dark) 100%);
+        }
+
+        .results-table-wrapper {
+            overflow-x: auto;
+            margin-top: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2rem;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: white;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .results-table th:first-child,
+        .results-table td:first-child {
+            text-align: left;
+        }
+
+        .results-table th {
+            background: var(--gradient);
+            font-weight: 600;
+        }
+
+        .results-table th:first-child {
+            border-radius: 10px 0 0 0;
+        }
+
+        .results-table th:last-child {
+            border-radius: 0 10px 0 0;
+        }
+
+        .results-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .speedup {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .highlight-row {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .conclusion-box {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.8;
+        }
+
+        .conclusion-box strong {
+            color: #60a5fa;
+        }
+
+        .curve-section {
+            padding: 5rem 2rem;
+            background: var(--light);
+        }
+
+        .curve-container {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 20px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        #curve-canvas {
+            width: 100%;
+            height: 500px;
+            display: block;
+        }
+
+        .curve-controls {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group label {
+            display: block;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--gradient);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .value-display {
+            display: inline-block;
+            background: var(--gradient);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 1rem;
+        }
+
+        .addition-panel {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .points-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin: 1rem 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .point-selector {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 0.5rem;
+            border-radius: 8px;
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .point-selector:hover {
+            background: #f1f5f9;
+            border-color: var(--primary);
+        }
+
+        .point-selector.active {
+            background: var(--gradient);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .animation-controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .animation-step {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            color: var(--dark);
+            font-size: 0.95rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .legend-box {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .point-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .point-indicator.p-point { background: #22d3ee; }
+        .point-indicator.q-point { background: #f59e0b; }
+        .point-indicator.r-point { background: #10b981; }
+
+        .tech-section {
+            padding: 5rem 2rem;
+            background: var(--light);
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .tech-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient);
+        }
+
+        .tech-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .tech-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .tech-card h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            padding: 3rem 2rem;
+            background: var(--dark);
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        footer p {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 1rem;
+        }
+
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-circle {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .curve-container {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .coord-grid,
+            .tech-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader" id="loader">
+        <div class="loader-circle"></div>
+    </div>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-lock"></i> ECC Research
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Главная</a></li>
+                <li><a href="#coordinates">Системы координат</a></li>
+                <li><a href="#results">Результаты</a></li>
+                <li><a href="#curve">Визуализация</a></li>
+                <li><a href="#tech">Технологии</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>
+                Применение <span class="gradient-text">информационных технологий</span><br>
+                для оптимизации вычислений в криптографии<br>
+                на эллиптических кривых
+            </h1>
+            <p class="author-info">
+                <i class="fas fa-user-graduate"></i> Магистрантка 1 курса ММФ БГУ Шклярик Вера
+            </p>
+            <p>
+                Исследование эффективности различных систем координат (аффинные, проективные, Якоби, обобщённые Якоби)
+                для операций на эллиптических кривых с использованием языка программирования Python
+            </p>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="scrollToSection('coordinates')">
+                    <i class="fas fa-chart-line"></i> Системы координат
+                </button>
+                <button class="btn btn-secondary" onclick="scrollToSection('results')">
+                    <i class="fas fa-trophy"></i> Результаты
+                </button>
+                <button class="btn btn-secondary" onclick="scrollToSection('curve')">
+                    <i class="fas fa-play"></i> Демонстрация
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="coordinates-section" id="coordinates">
+        <div class="container">
+            <h2 class="section-title" style="color: var(--dark);">Системы координат для эллиптических кривых</h2>
+            <p class="section-subtitle" style="color: var(--text);">
+                Различные представления точек эллиптической кривой влияют на производительность операций сложения и удвоения
+            </p>
+            <div class="coord-grid">
+                <div class="coord-card">
+                    <span class="coord-badge">Базовая</span>
+                    <h3>Аффинные координаты</h3>
+                    <p style="color: var(--text); margin-bottom: 1rem;">
+                        Точка представляется парой (x, y). Простая система, но требует вычисления обратного элемента при сложении.
+                    </p>
+                    <div class="coord-formula">
+                        (x, y)
+                    </div>
+                    <div class="coord-stats">
+                        <div class="coord-stat">
+                            <div class="coord-stat-value">2</div>
+                            <div class="coord-stat-label">координаты</div>
+                        </div>
+                        <div class="coord-stat">
+                            <div class="coord-stat-value">1.0x</div>
+                            <div class="coord-stat-label">базовая скорость</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="coord-card">
+                    <span class="coord-badge" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">Оптимизированная</span>
+                    <h3>Проективные координаты</h3>
+                    <p style="color: var(--text); margin-bottom: 1rem;">
+                        Точка (X, Y, Z) соответствует аффинной точке (X/Z, Y/Z). Избавляет от деления в промежуточных вычислениях.
+                    </p>
+                    <div class="coord-formula">
+                        x = X/Z, y = Y/Z
+                    </div>
+                    <div class="coord-stats">
+                        <div class="coord-stat">
+                            <div class="coord-stat-value">3</div>
+                            <div class="coord-stat-label">координаты</div>
+                        </div>
+                        <div class="coord-stat">
+                            <div class="coord-stat-value">1.9x</div>
+                            <div class="coord-stat-label">ускорение</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="coord-card">
+                    <span class="coord-badge" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">Эффективная</span>
+                    <h3>Координаты Якоби</h3>
+                    <p style="color: var(--text); margin-bottom: 1rem;">
+                        Точка (X, Y, Z) соответствует (X/Z², Y/Z³). Более эффективные формулы для удвоения точки.
+                    </p>
+                    <div class="coord-formula">
+                        x = X/Z², y = Y/Z³
+                    </div>
+                    <div class="coord-stats">
+                        <div class="coord-stat">
+                            <div class="coord-stat-value">3</div>
+                            <div class="coord-stat-label">координаты</div>
+                        </div>
+                        <div class="coord-stat">
+                            <div class="coord-stat-value">2.3x</div>
+                            <div class="coord-stat-label">ускорение</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="coord-card">
+                    <span class="coord-badge" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">Максимальная скорость</span>
+                    <h3>Обобщённые координаты Якоби</h3>
+                    <p style="color: var(--text); margin-bottom: 1rem;">
+                        Точка (X, Y, Z, Z², Z³) хранит предвычисленные значения. Избегает повторных возведений в степень.
+                    </p>
+                    <div class="coord-formula">
+                        (X, Y, Z, Z², Z³)
+                    </div>
+                    <div class="coord-stats">
+                        <div class="coord-stat">
+                            <div class="coord-stat-value">5</div>
+                            <div class="coord-stat-label">координат</div>
+                        </div>
+                        <div class="coord-stat">
+                            <div class="coord-stat-value">2.6x</div>
+                            <div class="coord-stat-label">ускорение</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="results-section" id="results">
+        <div class="container">
+            <h2 class="section-title">Результаты экспериментального исследования</h2>
+            <p class="section-subtitle">
+                Тестирование производительности на криптографической кривой SECP256k1 (используется в Bitcoin)
+            </p>
+
+            <div class="results-table-wrapper">
+                <h3 style="color: white; margin-bottom: 1.5rem;">
+                    <i class="fas fa-chart-bar"></i> Операция скалярного умножения (1024 операции)
+                </h3>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Система координат</th>
+                            <th>Время (сек)</th>
+                            <th>Ускорение</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Аффинные</td>
+                            <td>3.00</td>
+                            <td>1.0x</td>
+                        </tr>
+                        <tr>
+                            <td>Проективные</td>
+                            <td>1.91</td>
+                            <td class="speedup">1.6x</td>
+                        </tr>
+                        <tr>
+                            <td>Якоби</td>
+                            <td>1.30</td>
+                            <td class="speedup">2.3x</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>Обобщённые Якоби</strong></td>
+                            <td><strong>1.17</strong></td>
+                            <td class="speedup"><strong>2.6x</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="conclusion-box">
+                    <strong>Вывод:</strong> Скалярное умножение – ключевая операция в криптографических протоколах (генерация ключей, ECDSA, ECDH). 
+                    Обобщённые координаты Якоби демонстрируют наилучшую производительность, обеспечивая <strong>2.6-кратное ускорение</strong> 
+                    по сравнению с аффинными координатами.                 </div>
+            </div>
+
+            <div class="results-table-wrapper" style="margin-top: 3rem;">
+                <h3 style="color: white; margin-bottom: 1.5rem;">
+                    <i class="fas fa-plus-circle"></i> Операция сложения различных точек (2¹⁸ итераций)
+                </h3>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Система координат</th>
+                            <th>Время (сек)</th>
+                            <th>Ускорение</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Аффинные</td>
+                            <td>20.04</td>
+                            <td>1.0x</td>
+                        </tr>
+                        <tr>
+                            <td>Проективные</td>
+                            <td>10.82</td>
+                            <td class="speedup">1.9x</td>
+                        </tr>
+                        <tr>
+                            <td>Якоби</td>
+                            <td>9.01</td>
+                            <td class="speedup">2.2x</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>Обобщённые Якоби</strong></td>
+                            <td><strong>8.50</strong></td>
+                            <td class="speedup"><strong>2.4x</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                
+            </div>
+
+            <div class="results-table-wrapper" style="margin-top: 3rem;">
+                <h3 style="color: white; margin-bottom: 1.5rem;">
+                    <i class="fas fa-times"></i> Операция удвоения точки (2¹⁹ итераций)
+                </h3>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Система координат</th>
+                            <th>Время (сек)</th>
+                            <th>Ускорение</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Аффинные</td>
+                            <td>22.51</td>
+                            <td>1.0x</td>
+                        </tr>
+                        <tr>
+                            <td>Проективные</td>
+                            <td>5.31</td>
+                            <td class="speedup">4.2x</td>
+                        </tr>
+                        <tr>
+                            <td>Якоби</td>
+                            <td>5.35</td>
+                            <td class="speedup">4.2x</td>
+                        </tr>
+                        <tr class="highlight-row">
+                            <td><strong>Обобщённые Якоби</strong></td>
+                            <td><strong>5.07</strong></td>
+                            <td class="speedup"><strong>4.4x</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="conclusion-box">
+                    <strong>Вывод:</strong> Для операции удвоения все три проективные системы координат показывают сопоставимую производительность 
+                    с разницей менее 5%. Это означает, что при разработке системы, где преобладает операция удвоения, 
+                    можно выбрать наиболее удобный для реализации вариант без существенных потерь в производительности. 
+                   
+                </div>
+            </div>
+        </div>
+    </section>
+
+   <section class="curve-section" id="curve">
+    <div class="container">
+        <h2 class="section-title" style="color: var(--dark);">Интерактивная демонстрация операций</h2>
+        <div class="curve-container">
+            <div class="canvas-wrapper">
+                <canvas id="curve-canvas"></canvas>
+            </div>
+            <div class="curve-controls">
+                <h3 style="color: var(--dark); margin-bottom: 1.5rem;">Параметры кривой y² = x³ + ax + b</h3>
+                <div class="control-group">
+                    <label>
+                        Параметр a: <span class="value-display" id="a-value">-1</span>
+                    </label>
+                    <input type="range" class="slider" id="a-slider" min="-5" max="5" value="-1" step="0.5">
+                </div>
+                <div class="control-group">
+                    <label>
+                        Параметр b: <span class="value-display" id="b-value">1</span>
+                    </label>
+                    <input type="range" class="slider" id="b-slider" min="-5" max="5" value="1" step="0.5">
+                </div>
+
+                <div class="addition-panel">
+                    <h4 style="color: var(--dark); margin-bottom: 1rem;">
+                        <i class="fas fa-calculator"></i> Демонстрация сложения точек
+                    </h4>
+                    <p style="color: var(--text); font-size: 0.9rem; margin-bottom: 1rem;">
+                        Выберите две точки на кривой:
+                    </p>
+                    <div class="points-grid" id="pointsGrid"></div>
+
+                    <div class="animation-controls">
+                        <button class="btn btn-primary" onclick="startAdditionAnimation()" style="flex: 1;">
+                            <i class="fas fa-play"></i> Показать
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetAnimation()" style="flex: 1;">
+                            <i class="fas fa-redo"></i> Сброс
+                        </button>
+                    </div>
+
+                    <div class="animation-step" id="step-info">
+                        Выберите две точки и нажмите "Показать"
+                    </div>
+
+                    <div class="legend-box">
+                        <h5 style="color: var(--dark); margin-bottom: 0.75rem;">Обозначения:</h5>
+                        <div class="legend-item">
+                            <span class="point-indicator p-point"></span>
+                            <span>Точка P (первое слагаемое)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="point-indicator q-point"></span>
+                            <span>Точка Q (второе слагаемое)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="point-indicator r-point"></span>
+                            <span>Точка R = P + Q (результат)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <section class="tech-section" id="tech">
+        <div class="container">
+            <h2 class="section-title" style="color: var(--dark);">Используемые технологии и инструменты</h2>
+            <p class="section-subtitle" style="color: var(--text);">
+                Стек технологий для реализации и исследования эффективности алгоритмов
+            </p>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fab fa-python"></i>
+                    </div>
+                    <h3>Python 3.9+</h3>
+                    <p>Основной язык разработки. Встроенная поддержка длинной арифметики, ООП с перегрузкой операторов</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-square-root-alt"></i>
+                    </div>
+                    <h3>SymPy</h3>
+                    <p>Библиотека символьных вычислений. Генерация простых чисел для создания тестовых кривых</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>time & timeit</h3>
+                    <p>Модули для точного измерения времени выполнения и бенчмаркинга различных реализаций</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-code-branch"></i>
+                    </div>
+                    <h3>Git & GitHub</h3>
+                    <p>Система контроля версий для управления кодом проекта и совместной работы</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3>Jupyter Notebook</h3>
+                    <p>Интерактивная среда для экспериментов, визуализации результатов и документирования</p>
+                </div>
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fab fa-bitcoin"></i>
+                    </div>
+                    <h3>SECP256k1</h3>
+                    <p>Стандартная криптографическая кривая Bitcoin для реалистичного тестирования</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 Исследование эффективности систем координат в криптографии на эллиптических кривых</p>
+        <p style="font-size: 0.9rem; margin-top: 0.5rem;">
+            Белорусский Государственный Университет | Механико-математический факультет
+        </p>
+    </footer>
+
+    <script>
+    let curvePoints = [];
+    let selectedPoints = [];
+    let animationState = null;
+    let animationFrame = 0;
+
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.getElementById('loader').classList.add('hidden');
+        }, 500);
+        initializeApp();
+    });
+
+    function initializeApp() {
+        initParticles();
+        animateParticles();
+        initCurveCanvas();
+        drawEllipticCurve();
+        updatePointsList();
+    }
+
+    const particlesCanvas = document.getElementById('particles-canvas');
+    const pCtx = particlesCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeParticlesCanvas() {
+        particlesCanvas.width = window.innerWidth;
+        particlesCanvas.height = window.innerHeight;
+    }
+
+    resizeParticlesCanvas();
+    window.addEventListener('resize', resizeParticlesCanvas);
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * particlesCanvas.width;
+            this.y = Math.random() * particlesCanvas.height;
+            this.size = Math.random() * 2 + 1;
+            this.speedX = Math.random() * 1 - 0.5;
+            this.speedY = Math.random() * 1 - 0.5;
+        }
+
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+
+            if (this.x > particlesCanvas.width) this.x = 0;
+            if (this.x < 0) this.x = particlesCanvas.width;
+            if (this.y > particlesCanvas.height) this.y = 0;
+            if (this.y < 0) this.y = particlesCanvas.height;
+        }
+
+        draw() {
+            pCtx.fillStyle = 'rgba(99, 102, 241, 0.5)';
+            pCtx.beginPath();
+            pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            pCtx.fill();
+        }
+    }
+
+    function initParticles() {
+        for (let i = 0; i < 50; i++) {
+            particles.push(new Particle());
+        }
+    }
+
+    function animateParticles() {
+        pCtx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
+        particles.forEach(particle => {
+            particle.update();
+            particle.draw();
+        });
+        requestAnimationFrame(animateParticles);
+    }
+
+    const curveCanvas = document.getElementById('curve-canvas');
+    const ctx = curveCanvas.getContext('2d');
+
+    function initCurveCanvas() {
+        const wrapper = curveCanvas.parentElement;
+        const rect = wrapper.getBoundingClientRect();
+        curveCanvas.width = rect.width - 40;
+        curveCanvas.height = 500;
+    }
+
+    function findPointsOnCurve(a, b) {
+        const points = [];
+        
+        // Выбираем конкретные значения X с хорошим разбросом
+        const xValues = [-3, -2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4];
+        
+        xValues.forEach(x => {
+            const ySquared = x * x * x + a * x + b;
+            if (ySquared >= 0) {
+                const y = Math.sqrt(ySquared);
+                if (y > 0.3) { // Исключаем точки слишком близкие к оси X
+                    points.push({ x: x, y: Math.round(y * 100) / 100 });
+                    points.push({ x: x, y: Math.round(-y * 100) / 100 });
+                } else if (Math.abs(y) <= 0.3 && Math.abs(y) > 0.01) {
+                    points.push({ x: x, y: 0 });
+                }
+            }
+        });
+        
+        // Фильтруем точки, оставляя только те, которые достаточно далеко друг от друга
+        const filteredPoints = [];
+        const minDistance = 0.7;
+        
+        points.forEach(p => {
+            const tooClose = filteredPoints.some(fp => {
+                const dx = fp.x - p.x;
+                const dy = fp.y - p.y;
+                return Math.sqrt(dx * dx + dy * dy) < minDistance;
+            });
+            
+            if (!tooClose) {
+                filteredPoints.push(p);
+            }
+        });
+        
+        // Сортируем для удобства
+        filteredPoints.sort((a, b) => {
+            if (Math.abs(a.x - b.x) < 0.01) {
+                return b.y - a.y;
+            }
+            return a.x - b.x;
+        });
+        
+        return filteredPoints;
+    }
+
+    function updatePointsList() {
+        const a = parseFloat(document.getElementById('a-slider').value);
+        const b = parseFloat(document.getElementById('b-slider').value);
+
+        curvePoints = findPointsOnCurve(a, b);
+
+        const grid = document.getElementById('pointsGrid');
+        grid.innerHTML = '';
+
+        if (curvePoints.length < 2) {
+            grid.innerHTML = '<div style="color: var(--text); grid-column: 1/-1; text-align: center;">Измените параметры для генерации точек</div>';
+            return;
+        }
+
+        const displayPoints = curvePoints.slice(0, Math.min(12, curvePoints.length));
+
+        displayPoints.forEach((point, index) => {
+            const button = document.createElement('button');
+            button.className = 'point-selector';
+            button.innerHTML = `(${point.x.toFixed(1)}, ${point.y.toFixed(1)})`;
+            button.onclick = () => selectPoint(point, button);
+            button.dataset.index = index;
+            
+            if (point.y > 0) {
+                button.style.borderLeft = '3px solid #22d3ee';
+            } else if (point.y < 0) {
+                button.style.borderLeft = '3px solid #f59e0b';
+            }
+            
+            grid.appendChild(button);
+        });
+    }
+
+    function selectPoint(point, button) {
+        const alreadySelected = selectedPoints.findIndex(p => 
+            Math.abs(p.x - point.x) < 0.01 && Math.abs(p.y - point.y) < 0.01
+        );
+
+        if (alreadySelected >= 0) {
+            selectedPoints.splice(alreadySelected, 1);
+            button.classList.remove('active');
+        } else {
+            if (selectedPoints.length >= 2) {
+                document.querySelectorAll('.point-selector').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                selectedPoints = [];
+            }
+            
+            selectedPoints.push(point);
+            button.classList.add('active');
+        }
+
+        const stepInfo = document.getElementById('step-info');
+        if (selectedPoints.length === 2) {
+            const P = selectedPoints[0];
+            const Q = selectedPoints[1];
+            
+            if (Math.abs(P.x - Q.x) < 0.01 && Math.abs(P.y + Q.y) < 0.01 && Math.abs(P.y) > 0.01) {
+                stepInfo.textContent = '⚠️ P + Q = O (бесконечность)';
+            } else {
+                stepInfo.textContent = `P(${P.x.toFixed(1)}, ${P.y.toFixed(1)}) + Q(${Q.x.toFixed(1)}, ${Q.y.toFixed(1)}) — готово`;
+            }
+        } else if (selectedPoints.length === 1) {
+            stepInfo.textContent = 'Выберите вторую точку Q';
+        } else {
+            stepInfo.textContent = 'Выберите первую точку P';
+        }
+
+        drawEllipticCurve();
+    }
+
+    function drawEllipticCurve() {
+        const a = parseFloat(document.getElementById('a-slider').value);
+        const b = parseFloat(document.getElementById('b-slider').value);
+
+        ctx.clearRect(0, 0, curveCanvas.width, curveCanvas.height);
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+        ctx.fillRect(0, 0, curveCanvas.width, curveCanvas.height);
+
+        const centerX = curveCanvas.width / 2;
+        const centerY = curveCanvas.height / 2;
+        const scale = 50;
+
+        // Сетка
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 1;
+        for (let i = -8; i <= 8; i++) {
+            const x = centerX + i * scale;
+            if (x >= 0 && x <= curveCanvas.width) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, curveCanvas.height);
+                ctx.stroke();
+            }
+            const y = centerY + i * scale;
+            if (y >= 0 && y <= curveCanvas.height) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(curveCanvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        // Оси
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, centerY);
+        ctx.lineTo(curveCanvas.width, centerY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(centerX, 0);
+        ctx.lineTo(centerX, curveCanvas.height);
+        ctx.stroke();
+
+        // Кривая - верхняя часть
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        let firstPoint = true;
+        let lastX = null;
+        
+        for (let px = -6; px <= 6; px += 0.02) {
+            const ySquared = px * px * px + a * px + b;
+            if (ySquared >= 0) {
+                const py = Math.sqrt(ySquared);
+                const x = centerX + px * scale;
+                const y = centerY - py * scale;
+                
+                if (x >= 0 && x <= curveCanvas.width && y >= 0 && y <= curveCanvas.height) {
+                    if (firstPoint || (lastX !== null && Math.abs(x - lastX) > scale)) {
+                        ctx.moveTo(x, y);
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                    lastX = x;
+                }
+            } else {
+                firstPoint = true;
+                lastX = null;
+            }
+        }
+        ctx.stroke();
+
+        // Кривая - нижняя часть
+        ctx.beginPath();
+        firstPoint = true;
+        lastX = null;
+        
+        for (let px = -6; px <= 6; px += 0.02) {
+            const ySquared = px * px * px + a * px + b;
+            if (ySquared >= 0) {
+                const py = -Math.sqrt(ySquared);
+                const x = centerX + px * scale;
+                const y = centerY - py * scale;
+                
+                if (x >= 0 && x <= curveCanvas.width && y >= 0 && y <= curveCanvas.height) {
+                    if (firstPoint || (lastX !== null && Math.abs(x - lastX) > scale)) {
+                        ctx.moveTo(x, y);
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                    lastX = x;
+                }
+            } else {
+                firstPoint = true;
+                lastX = null;
+            }
+        }
+        ctx.stroke();
+
+        // Выбранные точки
+        selectedPoints.forEach((point, index) => {
+            const x = centerX + point.x * scale;
+            const y = centerY - point.y * scale;
+            
+            // Свечение
+            ctx.fillStyle = index === 0 ? 'rgba(34, 211, 238, 0.3)' : 'rgba(245, 158, 11, 0.3)';
+            ctx.beginPath();
+            ctx.arc(x, y, 15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Точка
+            ctx.fillStyle = index === 0 ? '#22d3ee' : '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(x, y, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Метка
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 14px Inter';
+            ctx.fillText(index === 0 ? 'P' : 'Q', x + 12, y - 5);
+        });
+
+        // Анимация
+        if (animationState) {
+            drawAnimationStep();
+        }
+    }
+
+    function startAdditionAnimation() {
+        if (selectedPoints.length !== 2) {
+            document.getElementById('step-info').textContent = '⚠️ Сначала выберите две точки';
+            return;
+        }
+
+        const a = parseFloat(document.getElementById('a-slider').value);
+        const P = selectedPoints[0];
+        const Q = selectedPoints[1];
+        
+        // Проверка на противоположные точки
+        if (Math.abs(P.x - Q.x) < 0.01 && Math.abs(P.y + Q.y) < 0.01 && Math.abs(P.y) > 0.01) {
+            animationState = { P, Q, R: null, isInfinity: true };
+            animationFrame = 0;
+            animateAddition();
+            return;
+        }
+        
+        let slope, rx, ry;
+        
+        if (Math.abs(P.x - Q.x) < 0.01 && Math.abs(P.y - Q.y) < 0.01) {
+            // Удвоение точки
+            if (Math.abs(P.y) < 0.01) {
+                document.getElementById('step-info').textContent = '♾️ Результат - бесконечность';
+                return;
+            }
+            slope = (3 * P.x * P.x + a) / (2 * P.y);
+        } else {
+            slope = (Q.y - P.y) / (Q.x - P.x);
+        }
+        
+        rx = slope * slope - P.x - Q.x;
+        ry = slope * (P.x - rx) - P.y;
+
+        animationState = {
+            P, Q,
+            R: { x: rx, y: ry },
+            Rneg: { x: rx, y: -ry },
+            slope,
+            isInfinity: false
+        };
+
+        animationFrame = 0;
+        animateAddition();
+    }
+
+    function animateAddition() {
+        if (!animationState) return;
+
+        animationFrame++;
+        const stepInfo = document.getElementById('step-info');
+
+        if (animationState.isInfinity) {
+            if (animationFrame < 50) {
+                stepInfo.textContent = '📐 Прямая через P и Q вертикальна';
+            } else if (animationFrame < 120) {
+                stepInfo.textContent = '♾️ Результат: точка на бесконечности (O)';
+            } else {
+                animationState = null;
+                stepInfo.textContent = '✅ P + (-P) = O. Выберите новые точки';
+                return;
+            }
+        } else {
+            if (animationFrame < 30) {
+                stepInfo.textContent = `Шаг 1: Точка P(${animationState.P.x.toFixed(1)}, ${animationState.P.y.toFixed(1)})`;
+            } else if (animationFrame < 60) {
+                stepInfo.textContent = `Шаг 2: Точка Q(${animationState.Q.x.toFixed(1)}, ${animationState.Q.y.toFixed(1)})`;
+            } else if (animationFrame < 100) {
+                stepInfo.textContent = `Шаг 3: Прямая через P и Q`;
+            } else if (animationFrame < 140) {
+                stepInfo.textContent = `Шаг 4: Точка пересечения -R`;
+            } else if (animationFrame < 200) {
+                const R = animationState.R;
+                stepInfo.textContent = `✨ R = P + Q = (${R.x.toFixed(2)}, ${R.y.toFixed(2)})`;
+            } else {
+                animationState = null;
+                stepInfo.textContent = '✅ Готово! Выберите новые точки';
+                return;
+            }
+        }
+
+        drawEllipticCurve();
+
+        if (animationState) {
+            requestAnimationFrame(animateAddition);
+        }
+    }
+
+    function drawAnimationStep() {
+        if (!animationState) return;
+
+        const centerX = curveCanvas.width / 2;
+        const centerY = curveCanvas.height / 2;
+        const scale = 50;
+        
+        const P = animationState.P;
+        const Q = animationState.Q;
+
+        const px = centerX + P.x * scale;
+        const py = centerY - P.y * scale;
+        const qx = centerX + Q.x * scale;
+        const qy = centerY - Q.y * scale;
+
+        // Точка P с анимацией
+        if (animationFrame >= 1) {
+            const pulse = 1 + Math.sin(animationFrame * 0.15) * 0.15;
+            
+            ctx.fillStyle = 'rgba(34, 211, 238, 0.3)';
+            ctx.beginPath();
+            ctx.arc(px, py, 18 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#22d3ee';
+            ctx.beginPath();
+            ctx.arc(px, py, 10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 16px Inter';
+            ctx.fillText('P', px + 15, py - 5);
+        }
+
+        // Точка Q с анимацией
+        if (animationFrame >= 30) {
+            const pulse = 1 + Math.sin(animationFrame * 0.15 + 1) * 0.15;
+            
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.3)';
+            ctx.beginPath();
+            ctx.arc(qx, qy, 18 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(qx, qy, 10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 16px Inter';
+            ctx.fillText('Q', qx + 15, qy - 5);
+        }
+
+        // Линия через P и Q
+        if (animationFrame >= 60) {
+            ctx.strokeStyle = animationState.isInfinity ? 'rgba(139, 92, 246, 0.8)' : 'rgba(255, 255, 255, 0.7)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+
+            if (animationState.isInfinity || Math.abs(px - qx) < 1) {
+                ctx.moveTo(px, 0);
+                ctx.lineTo(px, curveCanvas.height);
+            } else {
+                const slope = (qy - py) / (qx - px);
+                const startX = 0;
+                const endX = curveCanvas.width;
+                const startY = py + slope * (startX - px);
+                const endY = py + slope * (endX - px);
+                
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(endX, endY);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // Для обычного случая
+        if (!animationState.isInfinity && animationState.R) {
+            const R = animationState.R;
+            const Rneg = animationState.Rneg;
+            const rx = centerX + R.x * scale;
+            const ry = centerY - R.y * scale;
+            const rnegY = centerY - Rneg.y * scale;
+
+            // Точка -R
+            if (animationFrame >= 100 && animationFrame < 160) {
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.5)';
+                ctx.beginPath();
+                ctx.arc(rx, rnegY, 10, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                ctx.fillStyle = '#ef4444';
+                ctx.font = 'bold 14px Inter';
+                ctx.fillText('-R', rx + 15, rnegY - 5);
+            }
+
+            // Линия отражения
+            if (animationFrame >= 120 && animationFrame < 180) {
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(rx, rnegY);
+                ctx.lineTo(rx, ry);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Точка R
+            if (animationFrame >= 140) {
+                const pulse = animationFrame < 180 ? 1 + Math.sin(animationFrame * 0.2) * 0.2 : 1;
+                
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+                ctx.beginPath();
+                ctx.arc(rx, ry, 25 * pulse, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.4)';
+                ctx.beginPath();
+                ctx.arc(rx, ry, 18 * pulse, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = '#10b981';
+                ctx.beginPath();
+                ctx.arc(rx, ry, 12, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 18px Inter';
+                ctx.fillText('R', rx + 18, ry - 8);
+                
+                ctx.font = '12px Inter';
+                ctx.fillStyle = '#10b981';
+                ctx.fillText(`(${R.x.toFixed(2)}, ${R.y.toFixed(2)})`, rx + 18, ry + 10);
+            }
+        }
+
+        // Символ бесконечности
+        if (animationState.isInfinity && animationFrame >= 50) {
+            ctx.fillStyle = '#8b5cf6';
+            ctx.font = 'bold 40px serif';
+            ctx.fillText('∞', centerX - 20, 50);
+            
+            ctx.font = '14px Inter';
+            ctx.fillStyle = 'white';
+            ctx.fillText('Точка O (бесконечность)', centerX - 80, 80);
+        }
+    }
+
+    function resetAnimation() {
+        animationState = null;
+        animationFrame = 0;
+        selectedPoints = [];
+        document.querySelectorAll('.point-selector').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.getElementById('step-info').textContent = 'Выберите две точки и нажмите "Показать"';
+        drawEllipticCurve();
+    }
+
+    document.getElementById('a-slider').addEventListener('input', function(e) {
+        document.getElementById('a-value').textContent = e.target.value;
+        resetAnimation();
+        drawEllipticCurve();
+        updatePointsList();
+    });
+
+    document.getElementById('b-slider').addEventListener('input', function(e) {
+        document.getElementById('b-value').textContent = e.target.value;
+        resetAnimation();
+        drawEllipticCurve();
+        updatePointsList();
+    });
+
+    function scrollToSection(sectionId) {
+        document.getElementById(sectionId).scrollIntoView({
+            behavior: 'smooth'
+        });
+    }
+
+    window.addEventListener('scroll', () => {
+        const navbar = document.getElementById('navbar');
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        initCurveCanvas();
+        drawEllipticCurve();
+    });
+</script>
+</body>
+</html>
